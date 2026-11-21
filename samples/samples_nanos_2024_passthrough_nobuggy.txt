@@ -1,0 +1,11 @@
+# Custom nanoAOD without a cut on VSjet or qConf ("passthrough")
+# These samples are used to compare with/without the Pythia8 bug
+
+# DYto2Tau for real tau
+/eos/home-b/bluj/data/NanoAOD/DYto2Tau-2Jets_Bin-MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8/DYto2Tau-2Jets_Bin-MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8/RunIII2024Summer24NanoAODv15TauRelaxed-150X_mcRun3_2024_realistic_v2-v1/250908_083005/0000/*.root
+
+# DYto2E for e -> tau fakes
+/eos/home-b/bluj/data/NanoAOD/DYto2E-2Jets_Bin-MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8/DYto2E-2Jets_Bin-MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8/RunIII2024Summer24NanoAODv15TauRelaxed-150X_mcRun3_2024_realistic_v2-v1/250903_145438/0000/*.root
+
+# DYto2Mu for mu -> tau fakes
+/eos/home-b/bluj/data/NanoAOD/DYto2Mu-2Jets_Bin-MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8/DYto2Mu-2Jets_Bin-MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8/RunIII2024Summer24NanoAODv15TauRelaxed-150X_mcRun3_2024_realistic_v2-v1/250903_145256/0000/*.root
