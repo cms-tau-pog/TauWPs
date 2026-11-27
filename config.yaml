@@ -1,5 +1,9 @@
 # Configuration shared by makeTauHists.py and plotting scripts
 
+# default inputs
+input:
+  samples: samples/samples_nanos_2024_passthrough.txt
+
 # lists to loop over
 tauAlgos:
   - DeepTau2018v2p5
@@ -40,7 +44,7 @@ binning:
   venn:    [2, 0, 2, 2, 0, 2, 2, 0, 2] # [False, True] in 3D
   dm:      [14, -1, 13]     # reco DM bins
   hpsdm:   [14, -1, 13]     # reco DM bins for HPS
-  gm:      [17, -1, 20]     # -1: no match, 15: other
+  gm:      [21, -1, 20]     # -1: no match, 15: other
   gendm:   [17, -1, 16]     # -1: no match, 15: other
 
 # WP definition
@@ -106,7 +110,7 @@ text:
     '*CHS':     "CHS"
     '*PUPPI':   "PUPPI"
   regressAlgo: # regression algorithm
-    'DeepTau*': "HPS" # actually reconstruction algorithm
+    'DeepTau*': "HPS" # actually a reconstruction algorithm
     'PNet*':    "PNet"
     'UParT*':   "UParT"
   collection: # shorter description for axis titles
@@ -134,10 +138,11 @@ text:
     0:  'h^{#pm}'
     1:  'h^{#pm}#pi^{0}'
     2:  'h^{#pm}#geq2#pi^{0}s'
-    5:  'h^{#pm}h^{#mp/#pm}'
-    6:  'h^{#pm}h^{#mp/#pm}#pi^{0}s'
+    5:  'h^{#pm}h^{#mp/#pm}(#pi^{0}s)'
     10: 'h^{#pm}h^{#mp}h^{#pm}'
     11: 'h^{#pm}h^{#mp}h^{#pm}#geq1#pi^{0}s'
+    15: 'Other'
+    -1: 'None'
   gm: # genmatch labels
     real: "genuine#kern[-.4]{ }#tau_{h}"
     elec: "e#kern[-.25]{ #rightarrow}#kern[-.4]{ }#tau_{h}"   # e -> tau_h
@@ -158,4 +163,9 @@ text:
     DY:      "Drell#minusYan"
     HTT:     "H#kern[-.25]{ #rightarrow}#kern[-.4]{ }#tau#tau"
     Hto2Tau: "H#kern[-.25]{ #rightarrow}#kern[-.4]{ }#tau#tau"
-  
+
+# CMS style
+cms:
+  era:       "2024"
+  cme:       "13.6"
+  extratext: "Simulation Internal"

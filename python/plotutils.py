@@ -1,7 +1,7 @@
 # Author: Izaak Neutelings (August 2025)
 import os, re
 from math import log, ceil
-from utils import warning
+from utils import warning, loadconfig
 import numpy as np
 from histutils import normalize, getxlimits, getylimits
 import ROOT; ROOT.PyConfig.IgnoreCommandLineOptions = True # to avoid conflict with argparse
@@ -11,6 +11,8 @@ from ROOT import gROOT, gStyle, gPad, TAttAxis, TCanvas, TLatex, TH1, TH2, TH3, 
 gROOT.SetBatch(True) # do not open GUI windows
 import cmsstyle as CMS
 CMS.setCMSStyle()
+CONFIG = loadconfig() # settings like cuts, binning, labels, ...
+CONFIG.setdefault('era',dict())
 
 # COLORS
 def darken(c,f=0.8):
@@ -45,8 +47,10 @@ def setBinaryColorPalette(ncolors=None,alpha=1):
   return kMyTemperature
   
 
-def setera(era,string=None,extratext="Simulation Internal"):
-  if era is None and string:
+def setera(era=CONFIG['cms'].get('era',None),string=None,
+           cme=CONFIG['cms'].get('cme',13.6),
+           extratext=CONFIG['cms'].get('extratext',"Simulation Internal")):
+  if era is None and string: # guess era from string
     matches = re.findall(r"20[12][0-9]",string)
     era = matches[0] if matches else ""
     etag = f"_{era}"
@@ -55,7 +59,7 @@ def setera(era,string=None,extratext="Simulation Internal"):
   CMS.cmsstyle.cms_lumi = (era or "")
   #CMS.cms_lumi = era
   #CMS.SetLumi(lumi=None,run=era)
-  CMS.SetEnergy(13.6, unit='TeV')
+  CMS.SetEnergy(cme, unit='TeV')
   CMS.SetExtraText(extratext)
   return era, etag
   
@@ -172,7 +176,8 @@ def getlegend(xleg,yleg,entries,objs=None,header=None,ncols=2,tsize=0.045,dobkg=
   return legend
   
 
-def drawtext(lines,font=42,align=13,x=None,y=None,tsize=0.046,color=kBlack,below=None):
+def drawtext(lines,font=42,align=13,x=None,y=None,tsize=0.046,color=kBlack,
+             inside=True,below=None):
   """Draw TLaTeX text in the corner."""
   latex = TLatex()
   latex.SetTextSize(tsize)
@@ -184,26 +189,38 @@ def drawtext(lines,font=42,align=13,x=None,y=None,tsize=0.046,color=kBlack,below
   T, B = gPad.GetTopMargin(),  gPad.GetBottomMargin()
   if isinstance(lines,str):
     lines = lines.split('\n')
-  if align==0: # outside frame
+  
+  # parse coordinates
+  if align==0: # outside frame, top of frame
     x_ = L
     y_ = (1.015-T)
-  elif below:
+  elif below: # below an object, e.g. legend
     if y is None:
       y = 0.02 # extra space
     x_ = below.GetX1NDC()
     y_ = below.GetY1NDC()-y # extra space from legend
-  else:
+  elif inside: # convert frame to canvas coordinates (NDC)
     if x is None:
       x = 0.06
     if y is None:
       y = 0.95
-    x_ = L+(1-L-R)*x # convert frame to canvas coordinates
-    y_ = B+(1-T-B)*y # convert frame to canvas coordinates - i*1.2*tsize
+    x_ = L+(1-L-R)*x
+    y_ = B+(1-T-B)*y
+  else: # use default canvas coordinates (NDC)
+    if x is None:
+      x = L
+    if y is None:
+      y = (1.015-T)
+    x_ = x
+    y_ = y
+  
+  # draw text line by line
   for i, line in enumerate(lines):
     y__ = y_ - i*1.2*tsize
     if i==0 and line.count('{gen}')>=2: # small correction
       y__ += 0.017
     latex.DrawLatex(x_,y__,line)
+  
   return latex
   
 

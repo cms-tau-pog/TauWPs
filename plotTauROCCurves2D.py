@@ -238,12 +238,12 @@ def drawconts(canvas, hist, zconts=None, wpconts=None, graphs=None, tsize=0.027,
   return graphs, objects
   
 
-def plotFracHist2D(infile,algo,xdisc,ydisc,gm='real',prefix='qlty',outdir='plots/2d',tag='',
+def plotFracHist2D(infile,algo,xdisc,ydisc,gm='real',postfix='qlty',outdir='plots/2d',tag='',
                    rebin=10,merge='',threshold=0.0004,graph_dict=None,verb=0,**kwargs):
   """Prepare & plot of fraction of candididates discriminants."""
   if isinstance(infile,dict):
     infile = infile[gm]
-  h_raw = getHistFromFile(f"raw/{algo}/raw{algo}{xdisc}_{ydisc}_logit_{prefix}_{gm}",
+  h_raw = getHistFromFile(f"raw/{algo}/raw{algo}{xdisc}_{ydisc}_logit_{postfix}_{gm}",
                           infile,scale=100,merge=merge,threshold=threshold,verb=verb)
   if rebin: # reduce number of x bins by evenly rebinning
     h_raw.Rebin2D(rebin,rebin)
@@ -323,12 +323,12 @@ def plotFracHist2DCanvas(hist,tag="",outdir='plots/2d',verb=0,**kwargs):
   #return graphs
   
 
-def plotEffHist2D(infile,algo,xdisc,ydisc,gm='real',prefix='qlty',outdir='plots/2d',tag='',
+def plotEffHist2D(infile,algo,xdisc,ydisc,gm='real',postfix='qlty',outdir='plots/2d',tag='',
                   merge='xy',threshold=0.0004,graph_dict=None,verb=0,**kwargs):
   """Prepare & plot efficiency map."""
   if isinstance(infile,dict):
     infile = infile[gm]
-  h_raw = getHistFromFile(f"raw/{algo}/raw{algo}{xdisc}_{ydisc}_logit_{prefix}_{gm}",
+  h_raw = getHistFromFile(f"raw/{algo}/raw{algo}{xdisc}_{ydisc}_logit_{postfix}_{gm}",
                           infile,merge=merge,threshold=threshold,verb=verb)
   h_eff = makeEffHist2D(h_raw) # convert raw score histogram to efficiency map by integrating
   xtitle = f"Lower cut on {algo}{xdisc}"
@@ -426,12 +426,12 @@ def plotEffHist2DCanvas(hist,tag="",outdir='plots/2d',verb=0,**kwargs):
   return graphs
   
 
-def plotCorrHist2D(infile,algo,xdisc,ydisc,gm='real',prefix='qlty',outdir='plots/2d',tag='',
+def plotCorrHist2D(infile,algo,xdisc,ydisc,gm='real',postfix='qlty',outdir='plots/2d',tag='',
                    merge='',threshold=0.0004,graph_dict=None,verb=0,**kwargs):
   """Prepare & plot efficiency map."""
   if isinstance(infile,dict):
     infile = infile[gm]
-  h_raw = getHistFromFile(f"raw/{algo}/raw{algo}{xdisc}_{ydisc}_logit_{prefix}_{gm}",
+  h_raw = getHistFromFile(f"raw/{algo}/raw{algo}{xdisc}_{ydisc}_logit_{postfix}_{gm}",
                           infile,merge=merge,threshold=threshold,verb=verb)
   h_cor = makeCorrHist2D(h_raw,rebin=20) # convert raw score histogram to efficiency map by integrating
   xtitle = f"Lower cut on {algo}{xdisc}"
@@ -520,10 +520,10 @@ def main(args):
   era, etag = setera(era,infnames[0])
   
   # EFFICIENCY CURVES
-  xdisc = 'VSjet'
-  ydisc = 'VSe'
-  tags  = ['qlty'] # for DPS note
-  tauAlgos = ['DeepTau2018v2p5']
+  xdisc      = 'VSjet'
+  ydisc      = 'VSe'
+  postfixes  = ['qlty'] # for DPS note
+  tauAlgos   = ['DeepTau2018v2p5']
   genmatches = ['real','jet','elec']
   genmatches = ['jet']
   #genmatches = ['elec']
@@ -531,13 +531,12 @@ def main(args):
   merge = 'xy' # reduce number of bins by merging (reduces PDF size)
   if 'nomerge' in tag:
     merge = ''
-  for dtag in tags: # numerator
+  for postfix in postfixes: # numerator
     for algo in tauAlgos:
       for gm in genmatches:
-        prefix = dtag
-        ptag   = f"{etag}_{dtag}{tag}"
+        ptag   = f"{etag}_{postfix}{tag}"
         kwargs = dict( # common key=word arguments
-          gm=gm,prefix=prefix,tag=ptag,graph_dict=graph_dict,
+          gm=gm,postfix=postfix,tag=ptag,graph_dict=graph_dict,
           ext=exts,outdir=outdir,verb=verbosity
         )
         graphs = plotEffHist2D(infiles,algo,xdisc,ydisc,merge=merge,**kwargs)

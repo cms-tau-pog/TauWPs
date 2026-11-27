@@ -955,8 +955,9 @@ if __name__ == '__main__':
   from argparse import ArgumentParser
   description = """This script compute efficiencies of tau ID algorithms."""
   parser  = ArgumentParser(description=description,epilog="Good luck!")
-  parser.add_argument('inputFile',           nargs='+',
-                      metavar='INPUT_FILE',  help="input ROOT file(s) or txt file with list of ROOT files" )
+  infname = CONFIG.get('input',{ }).get('samples',None)
+  parser.add_argument('inputFile',           nargs=('*' if infname else '+'), default=infname,
+                      metavar='INPUT_FILE',  help="input ROOT file(s) or txt file with list of ROOT files, default=%(default)r" )
   parser.add_argument('-o', '--output',      dest='outputFile', default="tauAlgoEffs$TAG.root",
                       metavar='OUTPUT_FILE', help="output ROOT file, default=%(default)r" )
   parser.add_argument('-O', '--outdir',      default="output",
